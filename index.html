@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ScholarHub | Student Learning Resource Platform</title>
+
+    <style>
+        /* 1. Base and Reset Styles */
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --primary: #1e40af;
+            --primary-dark: #1e3a8a;
+            --accent: #0d9488;
+            --bg-page: #f8fafc;
+            --bg-card: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+
+        img, video {
+            max-width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        audio {
+            width: 100%;
+            margin-top: 0.75rem;
+        }
+
+        a:focus-visible {
+            outline: 3px solid var(--accent);
+            outline-offset: 3px;
+        }
+
+        .skip-link {
+            position: absolute;
+            left: -9999px;
+            top: 0;
+            background: white;
+            color: var(--primary-dark);
+            padding: 10px;
+            z-index: 200;
+        }
+
+        .skip-link:focus {
+            left: 10px;
+            top: 10px;
+        }
+
+        .container {
+            width: 92%;
+            max-width: 1140px;
+            margin: 0 auto;
+        }
+
+        /* 2. Header and Navigation */
+
+        .site-header {
+            background-color: var(--bg-card);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-container {
+            display: flex;
+            flex-direction: row;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .brand h1 {
+            font-size: 1.5rem;
+            color: var(--primary);
+            line-height: 1.2;
+        }
+
+        .tagline {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .nav-links {
+            list-style: none;
+            display: flex;
+            flex-direction: row;
+            justify-content: flex-end;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1.25rem;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-main);
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: color 0.2s ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+
+        /* 3. Hero Section */
+
+        .hero {
+            background: linear-gradient(
+                135deg,
+                var(--primary),
+                var(--primary-dark)
+            );
+            color: white;
+            padding: 3.5rem 0;
+            margin-bottom: 2.5rem;
+        }
+
+        .hero-content {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 1rem;
+            max-width: 720px;
+        }
+
+        .hero h2 {
+            font-size: 2rem;
+            line-height: 1.25;
+        }
+
+        .hero p {
+            font-size: 1.05rem;
+            opacity: 0.92;
+        }
+
+        .btn-primary {
+            display: inline-block;
+            background-color: var(--accent);
+            color: white;
+            text-decoration: none;
+            padding: 0.7rem 1.4rem;
+            border-radius: 6px;
+            font-weight: 600;
+            margin-top: 0.5rem;
+            transition: opacity 0.2s ease;
+        }
+
+        .btn-primary:hover {
+            opacity: 0.9;
+        }
+
+        /* 4. Main Layout and Sidebar */
+
+        .main-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 2.5fr) minmax(250px, 1fr);
+            gap: 2rem;
+            align-items: start;
+            margin-bottom: 3.5rem;
+        }
+
+        .content-section {
+            margin-bottom: 3rem;
+        }
+
+        .content-section h2 {
+            font-size: 1.5rem;
+            color: var(--primary-dark);
+            margin-bottom: 0.35rem;
+        }
+
+        .section-intro {
+            color: var(--text-muted);
+            margin-bottom: 1.5rem;
+        }
+
+        /* 5. Resource Cards */
+
+        .resource-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1.5rem;
+        }
+
+        .featured-card {
+            grid-column: 1 / -1;
+        }
+
+        .card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .featured-card img {
+            height: 250px;
+        }
+
+        .card-body {
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 0.65rem;
+            flex-grow: 1;
+        }
+
+        .badge {
+            align-self: flex-start;
+            background-color: #dbeafe;
+            color: var(--primary);
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 0.2rem 0.6rem;
+            border-radius: 4px;
+            text-transform: uppercase;
+        }
+
+        .card h3 {
+            font-size: 1.15rem;
+        }
+
+        .card p {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+        }
+
+        .card-link {
+            text-decoration: none;
+            color: var(--primary);
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-top: auto;
+        }
+
+        .card-link:hover {
+            text-decoration: underline;
+        }
+
+        /* 6. Multimedia Section */
+
+        .media-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .media-box {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1.25rem;
+        }
+
+        .media-box img,
+        .media-box video {
+            border-radius: 6px;
+            margin-top: 0.75rem;
+        }
+
+        .media-box img {
+            margin-top: 0;
+            max-height: 340px;
+            width: 100%;
+            object-fit: cover;
+        }
+
+        figcaption {
+            margin-top: 0.75rem;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            font-style: italic;
+        }
+
+        /* 7. Study Guides */
+
+        .guides-flex {
+            display: flex;
+            flex-direction: row;
+            justify-content: space-between;
+            align-items: stretch;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+        }
+
+        .guide-item {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1.25rem;
+            flex: 1 1 280px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .guide-item ul {
+            padding-left: 1.25rem;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .guide-item li {
+            margin-bottom: 0.35rem;
+        }
+
+        .btn-outline {
+            align-self: flex-start;
+            text-decoration: none;
+            color: var(--primary);
+            border: 1px solid var(--primary);
+            padding: 0.45rem 1rem;
+            border-radius: 5px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .btn-outline:hover {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        /* 8. Sidebar Widgets */
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .widget {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1.25rem;
+        }
+
+        .widget h3 {
+            font-size: 1.1rem;
+            color: var(--primary-dark);
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .announcement-list,
+        .resource-links {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.9rem;
+        }
+
+        .announcement-list li {
+            display: flex;
+            flex-direction: column;
+            font-size: 0.92rem;
+        }
+
+        .announcement-list span {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        .resource-links a {
+            text-decoration: none;
+            color: var(--primary);
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        .resource-links a:hover {
+            text-decoration: underline;
+        }
+
+        /* 9. Footer */
+
+        .site-footer {
+            background-color: #0f172a;
+            color: #cbd5e1;
+            padding-top: 2.5rem;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1.5fr;
+            gap: 2rem;
+            padding-bottom: 2rem;
+        }
+
+        .site-footer h4 {
+            color: white;
+            margin-bottom: 0.75rem;
+            font-size: 1.05rem;
+        }
+
+        .site-footer p,
+        .site-footer li {
+            font-size: 0.9rem;
+            margin-bottom: 0.4rem;
+        }
+
+        .site-footer ul {
+            list-style: none;
+        }
+
+        .site-footer a {
+            color: #cbd5e1;
+            text-decoration: none;
+        }
+
+        .site-footer a:hover {
+            color: white;
+        }
+
+        .footer-bottom {
+            border-top: 1px solid #1e293b;
+            text-align: center;
+            padding: 1rem;
+            font-size: 0.85rem;
+            color: #94a3b8;
+        }
+
+        /* 10. Responsive Design */
+
+        @media (prefers-reduced-motion: reduce) {
+            html {
+                scroll-behavior: auto;
+            }
+
+            *,
+            *::before,
+            *::after {
+                transition-duration: 0.01ms !important;
+                animation-duration: 0.01ms !important;
+            }
+        }
+
+        /* Tablet */
+
+        @media (max-width: 900px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+
+            .widget {
+                flex: 1 1 280px;
+            }
+
+            .footer-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        /* Mobile */
+
+        @media (max-width: 600px) {
+            .header-container {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .nav-links {
+                width: 100%;
+                justify-content: space-between;
+                gap: 0.75rem;
+            }
+
+            .hero {
+                padding: 2.25rem 0;
+            }
+
+            .hero h2 {
+                font-size: 1.6rem;
+            }
+
+            .resource-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                flex-direction: column;
+            }
+
+            .footer-grid {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+        }
+
+    </style>
+</head>
+
+<body id="top">
+
+    <a class="skip-link" href="#main-content">
+        Skip to main content
+    </a>
+
+    <!-- Header and Navigation -->
+
+    <header class="site-header">
+        <div class="container header-container">
+
+            <div class="brand">
+                <h1>ScholarHub</h1>
+                <p class="tagline">
+                    Open Academic Resources for Students
+                </p>
+            </div>
+
+            <nav aria-label="Main Navigation">
+                <ul class="nav-links">
+                    <li><a href="#courses">Courses</a></li>
+                    <li><a href="#multimedia">Multimedia</a></li>
+                    <li><a href="#guides">Study Guides</a></li>
+                    <li><a href="#announcements">Updates</a></li>
+                </ul>
+            </nav>
+
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+
+    <section class="hero">
+        <div class="container hero-content">
+
+            <h2>
+                Everything You Need to Succeed This Semester
+            </h2>
+
+            <p>
+                Access curated lecture notes, video tutorials,
+                audio summaries, and downloadable study guides
+                in one distraction-free space.
+            </p>
+
+            <a href="#courses" class="btn-primary">
+                Explore Resources
+            </a>
+
+        </div>
+    </section>
+
+    <!-- Main Content and Sidebar -->
+
+    <div class="container main-layout">
+
+        <!-- Main Content -->
+
+        <main id="main-content">
+
+            <!-- Section 1: Courses -->
+
+            <section id="courses" class="content-section">
+
+                <h2>Core Learning Modules</h2>
+
+                <p class="section-intro">
+                    Browse structured course modules designed
+                    for self-paced revision.
+                </p>
+
+                <div class="resource-grid">
+
+                    <!-- Featured Card -->
+
+                    <article class="card featured-card">
+
+                        <img
+                            src="https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=800&q=80"
+                            alt="Laptop displaying programming code"
+                        >
+
+                        <div class="card-body">
+
+                            <span class="badge">
+                                Featured Course
+                            </span>
+
+                            <h3>Introduction to Web Development</h3>
+
+                            <p>
+                                Learn the building blocks of the
+                                modern web, covering semantic HTML5,
+                                responsive CSS layouts, and
+                                accessibility best practices.
+                            </p>
+
+                            <a href="#guides" class="card-link">
+                                View Syllabus &rarr;
+                            </a>
+
+                        </div>
+                    </article>
+
+                    <!-- Mathematics Card -->
+
+                    <article class="card">
+
+                        <img
+                            src="https://images.unsplash.com/photo-1509228468518-180dd4864904?auto=format&fit=crop&w=600&q=80"
+                            alt="Mathematical formulas"
+                        >
+
+                        <div class="card-body">
+
+                            <span class="badge">Mathematics</span>
+
+                            <h3>Applied Calculus I</h3>
+
+                            <p>
+                                Step-by-step problem sets covering
+                                limits, derivatives, and foundational
+                                integration techniques.
+                            </p>
+
+                            <a href="#guides" class="card-link">
+                                Access Notes &rarr;
+                            </a>
+
+                        </div>
+                    </article>
+
+                    <!-- Science Card -->
+
+                    <article class="card">
+
+                        <img
+                            src="https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&w=600&q=80"
+                            alt="Scientific laboratory equipment"
+                        >
+
+                        <div class="card-body">
+
+                            <span class="badge">Science</span>
+
+                            <h3>General Chemistry</h3>
+
+                            <p>
+                                Periodic charts, molecular bonding
+                                guides, and lab safety checklists.
+                            </p>
+
+                            <a href="#guides" class="card-link">
+                                Access Notes &rarr;
+                            </a>
+
+                        </div>
+                    </article>
+
+                </div>
+            </section>
+
+            <!-- Section 2: Multimedia -->
+
+            <section id="multimedia" class="content-section">
+
+                <h2>Multimedia Learning Hub</h2>
+
+                <p class="section-intro">
+                    Watch recorded lectures, inspect visual
+                    diagrams, or listen to audio summaries.
+                </p>
+
+                <div class="media-stack">
+
+                    <!-- Figure and Figcaption -->
+
+                    <figure class="media-box">
+
+                        <img
+                            src="https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=900&q=80"
+                            alt="Books and notebooks arranged for studying"
+                        >
+
+                        <figcaption>
+                            Figure 1: Active recall and spaced
+                            repetition workspace setup.
+                        </figcaption>
+
+                    </figure>
+
+                    <!-- Video -->
+
+                    <article class="media-box">
+
+                        <h3>HTML5 Video Demonstration</h3>
+
+                        <p>
+                            Sample video demonstrating the
+                            browser's built-in video player.
+                        </p>
+
+                        <video
+                            controls
+                            preload="metadata"
+                            poster="https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&w=800&q=80"
+                        >
+
+                            <source
+                                src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
+                                type="video/mp4"
+                            >
+
+                            Your browser does not support HTML5 video.
+
+                        </video>
+
+                    </article>
+
+                    <!-- Audio -->
+
+                    <article class="media-box">
+
+                        <h3>HTML5 Audio Demonstration</h3>
+
+                        <p>
+                            Sample audio demonstrating the
+                            browser's built-in audio player.
+                        </p>
+
+                        <audio controls preload="metadata">
+
+                            <source
+                                src="https://interactive-examples.mdn.mozilla.net/media/cc0-audio/t-rex-roar.mp3"
+                                type="audio/mpeg"
+                            >
+
+                            Your browser does not support HTML5 audio.
+
+                        </audio>
+
+                    </article>
+
+                </div>
+            </section>
+
+            <!-- Section 3: Study Guides -->
+
+            <section id="guides" class="content-section">
+
+                <h2>Quick Reference Study Guides</h2>
+
+                <div class="guides-flex">
+
+                    <!-- Guide 1 -->
+
+                    <article class="guide-item">
+
+                        <h3>Academic Writing Checklist</h3>
+
+                        <ul>
+                            <li>Thesis statement clarity check</li>
+                            <li>APA and MLA citation formatting</li>
+                            <li>Peer-reviewed source verification</li>
+                        </ul>
+
+                        <a
+                            href="https://owl.purdue.edu/owl/general_writing/academic_writing/index.html"
+                            class="btn-outline"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            Open Writing Guide
+                        </a>
+
+                    </article>
+
+                    <!-- Guide 2 -->
+
+                    <article class="guide-item">
+
+                        <h3>Final Exam Study Timeline</h3>
+
+                        <ul>
+                            <li>4-week topic breakdown template</li>
+                            <li>Practice test self-grading rubric</li>
+                            <li>Pomodoro 25/5 session tracker</li>
+                        </ul>
+
+                        <a
+                            href="https://www.khanacademy.org/"
+                            class="btn-outline"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            Open Study Resources
+                        </a>
+
+                    </article>
+
+                </div>
+            </section>
+
+        </main>
+
+        <!-- Sidebar -->
+
+        <aside id="announcements" class="sidebar">
+
+            <!-- Announcements -->
+
+            <div class="widget">
+
+                <h3>Academic Announcements</h3>
+
+                <ul class="announcement-list">
+
+                    <li>
+                        <strong>Midterm Revision Workshops</strong>
+                        <span>
+                            Starts Monday at 4:00 PM in Hall B
+                            and Online.
+                        </span>
+                    </li>
+
+                    <li>
+                        <strong>Library Extended Hours</strong>
+                        <span>
+                            Open until 11:00 PM throughout exam month.
+                        </span>
+                    </li>
+
+                    <li>
+                        <strong>New Python Cheat Sheet</strong>
+                        <span>
+                            Added to the Computer Science archive.
+                        </span>
+                    </li>
+
+                </ul>
+
+            </div>
+
+            <!-- External Links -->
+
+            <div class="widget">
+
+                <h3>External Academic Links</h3>
+
+                <ul class="resource-links">
+
+                    <li>
+                        <a
+                            href="https://developer.mozilla.org"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            MDN Web Docs
+                        </a>
+                    </li>
+
+                    <li>
+                        <a
+                            href="https://www.khanacademy.org"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            Khan Academy
+                        </a>
+                    </li>
+
+                    <li>
+                        <a
+                            href="https://ocw.mit.edu"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            MIT OpenCourseWare
+                        </a>
+                    </li>
+
+                    <li>
+                        <a
+                            href="https://scholar.google.com"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            Google Scholar
+                        </a>
+                    </li>
+
+                </ul>
+
+            </div>
+
+        </aside>
+
+    </div>
+
+    <!-- Footer -->
+
+    <footer class="site-footer">
+
+        <div class="container footer-grid">
+
+            <!-- Footer About -->
+
+            <div>
+
+                <h4>ScholarHub</h4>
+
+                <p>
+                    Empowering students with free, structured,
+                    and accessible learning resources.
+                </p>
+
+            </div>
+
+            <!-- Quick Links -->
+
+            <div>
+
+                <h4>Quick Links</h4>
+
+                <ul>
+                    <li><a href="#courses">Courses</a></li>
+                    <li><a href="#multimedia">Multimedia</a></li>
+                    <li><a href="#guides">Study Guides</a></li>
+                </ul>
+
+            </div>
+
+            <!-- Student Support -->
+
+            <div>
+
+                <h4>Student Support</h4>
+
+                <p>Email: support@scholarhub.edu</p>
+
+                <p>Hours: Mon-Fri, 9:00 AM - 5:00 PM</p>
+
+            </div>
+
+        </div>
+
+        <!-- Copyright -->
+
+        <div class="footer-bottom">
+
+            <p>
+                &copy; 2026 ScholarHub Learning Platform.
+                Built for Educational Purposes.
+            </p>
+
+        </div>
+
+    </footer>
+
+</body>
+</html>
